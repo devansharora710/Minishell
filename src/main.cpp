@@ -4,11 +4,11 @@
 #include <sys/stat.h>
 #include <cstdlib> 
 #include <unistd.h>
-vector<string> split_path(string &s){
+vector<string> split_path( const string &s){
   vector<string> dirs;
   string curr="";
   for(char c:s){
-    if(c==":"){
+    if(c==':'){
       if(!curr.empty())dirs.push_back(curr);
       curr="";
     }
@@ -37,10 +37,9 @@ int main() {
 
   // TODO: Uncomment the code below to pass the first stage
   const char* path_raw=getenv("PATH");
-  vect
-  or<string> path_dirs;
+  vector<string> path_dirs;
   if(path_raw!=nullptr){
-    path_dirs==split_path(path_raw);
+    path_dirs=split_path(path_raw);
   }
   while(true){
    cout << "$ ";
