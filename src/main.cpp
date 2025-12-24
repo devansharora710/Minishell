@@ -12,6 +12,19 @@ int main() {
   string input;
   getline(cin,input);
   if(input=="exit")break;
+  if(input.size()>4){
+    string s=input.substr(0,4);
+    if(s=="echo"){
+      for(int i=5;i<input.size();i++){
+        cout<<input[i];
+      }
+      cout<<endl;
+    }
+    else{
+      cout<<input<<": command not found"<<endl;
+    }
+    continue;
+  }
   cout<<input<<": command not found"<<endl;
   }
    return 0;
