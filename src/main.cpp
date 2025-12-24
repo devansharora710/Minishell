@@ -1,5 +1,34 @@
 #include <iostream>
 #include <string>
+#include<vector>
+#include <sys/stat.h>
+#include <cstdlib> 
+#include <unistd.h>
+vector<string> split_path(string &s){
+  vector<string> dirs;
+  string curr="";
+  for(char c:s){
+    if(c==":"){
+      if(!curr.empty())dirs.push_back(curr);
+      curr="";
+    }
+    else{
+      curr.push_back(c);
+    }
+  }
+  if(!curr.empty())dirs.push_back(curr);
+  return dirs;
+}
+string find_executable(string& cmd,vector<string>&path_dirs){
+  struct stat st;
+  for(const auto& dir:path_dirs){
+    string full=dir+"/"+cmd;
+    if(stat(full.c_str(),&st)==0 && S_ISREG(st.st_mode) && access(full.c_str(),X_OK)==0){
+      return full;
+    }
+  }
+  return "";
+}
 using namespace std;
 int main() {
   // Flush after every std::cout / std:cerr
@@ -7,6 +36,12 @@ int main() {
   cerr << std::unitbuf;
 
   // TODO: Uncomment the code below to pass the first stage
+  const char* path_raw=getenv("PATH");
+  vect
+  or<string> path_dirs;
+  if(path_raw!=nullptr){
+    path_dirs==split_path(path_raw);
+  }
   while(true){
    cout << "$ ";
   string input;
@@ -21,16 +56,18 @@ int main() {
     continue;
   }
   if(s=="type"){
-    string x=input.substr(5,4);
+    string x=input.substr(5);
     if(x=="echo" || x=="type" || x=="exit"){
-      cout<<x<<" is a shell builtin"<<endl;
+      cout<<x<<": is a shell builtin"<<endl;
       continue;
     }
-    else{
-      x=input.substr(5,input.size()-5);
-      cout<<x<<": not found"<<endl;
+    string full=find_executable(x,path_dirs);
+    if(!full.empty()){
+      cout<<x<<" is "<<full<<endl;
       continue;
     }
+    cout<<x<<": not found"<<endl;
+    continue;
   }
   cout<<input<<": command not found"<<endl;
   }
