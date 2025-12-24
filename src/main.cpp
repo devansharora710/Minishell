@@ -12,18 +12,24 @@ int main() {
   string input;
   getline(cin,input);
   if(input=="exit")break;
-  if(input.size()>4){
-    string s=input.substr(0,4);
-    if(s=="echo"){
-      for(int i=5;i<input.size();i++){
-        cout<<input[i];
-      }
-      cout<<endl;
+  string s=input.substr(0,4);
+  if(s=="echo"){
+    for(int i=5;i<input.size();i++){
+      cout<<input[i];
+    }
+    cout<<endl;
+    continue;
+  }
+  if(s=="type"){
+    string x=input.substr(5,4);
+    if(x=="echo" || x=="type" || x=="exit"){
+      cout<<x<<" is a shell builtin"<<endl;
+      continue;
     }
     else{
-      cout<<input<<": command not found"<<endl;
+      cout<<x<<": not found"<<endl;
+      continue;
     }
-    continue;
   }
   cout<<input<<": command not found"<<endl;
   }
