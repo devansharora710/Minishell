@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <cstdlib> 
 #include <unistd.h>
+using namespace std;
 vector<string> split_path( const string &s){
   vector<string> dirs;
   string curr="";
@@ -29,7 +30,6 @@ string find_executable(const string& cmd,const vector<string>&path_dirs){
   }
   return "";
 }
-using namespace std;
 int main() {
   // Flush after every std::cout / std:cerr
   cout << std::unitbuf;
