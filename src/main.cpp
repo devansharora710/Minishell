@@ -27,6 +27,7 @@ int main() {
       continue;
     }
     else{
+      x=input.substr(5,input.size()-5);
       cout<<x<<": not found"<<endl;
       continue;
     }
