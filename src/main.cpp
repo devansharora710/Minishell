@@ -19,7 +19,7 @@ vector<string> split_path( const string &s){
   if(!curr.empty())dirs.push_back(curr);
   return dirs;
 }
-string find_executable(string& cmd,vector<string>&path_dirs){
+string find_executable(const string& cmd,const vector<string>&path_dirs){
   struct stat st;
   for(const auto& dir:path_dirs){
     string full=dir+"/"+cmd;
@@ -58,7 +58,7 @@ int main() {
   if(s=="type"){
     string x=input.substr(5);
     if(x=="echo" || x=="type" || x=="exit"){
-      cout<<x<<": is a shell builtin"<<endl;
+      cout<<x<<" is a shell builtin"<<endl;
       continue;
     }
     string full=find_executable(x,path_dirs);
