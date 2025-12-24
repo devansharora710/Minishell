@@ -39,7 +39,8 @@ int main() {
   const char* path_raw=getenv("PATH");
   vector<string> path_dirs;
   if(path_raw!=nullptr){
-    path_dirs=split_path(path_raw);
+    string path_str=path_raw;
+    path_dirs=split_path(path_str);
   }
   while(true){
    cout << "$ ";
