@@ -4,6 +4,8 @@
 #include <sys/stat.h>
 #include <cstdlib> 
 #include <unistd.h>
+#include <sys/wait.h>
+#include <sstream>
 using namespace std;
 vector<string> split_path( const string &s){
   vector<string> dirs;
@@ -29,6 +31,15 @@ string find_executable(const string& cmd,const vector<string>&path_dirs){
     }
   }
   return "";
+}
+vector<string> split_args(const string& input) {
+    vector<string> args;
+    string temp;
+    istringstream iss(input);
+    while (iss >> temp) {
+        args.push_back(temp);
+    }
+    return args;
 }
 int main() {
   // Flush after every std::cout / std:cerr
@@ -67,6 +78,29 @@ int main() {
       continue;
     }
     cout<<x<<": not found"<<endl;
+    continue;
+  }
+  vector<string> args=split_args(input);
+  string cmd=args[0];
+  string full=find_executable (cmd,path_dirs);
+  if(!full.empty()){
+    vector<char*> argv;
+    for(auto &arg:args){
+      argv.push_back(arg);
+    }
+    argv.push_back(nullptr);
+    pid_t pid=fork();
+    if(pid==0){
+      execv(full.c_str(),argv.data());
+      perror("execv");
+      exit(1);
+    }
+    else if(pid>0){
+      wait(nullptr);
+    }
+    else{
+      perror("fork");
+    }
     continue;
   }
   cout<<input<<": command not found"<<endl;
