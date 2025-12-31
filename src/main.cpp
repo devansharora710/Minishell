@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <sstream>
+#include <limits.h>
 using namespace std;
 vector<string> split_path( const string &s){
   vector<string> dirs;
@@ -16,7 +17,7 @@ vector<string> split_path( const string &s){
       curr="";
     }
     else{
-      curr.push_back(c);
+      curr.push_back(c);  
     }
   }
   if(!curr.empty())dirs.push_back(curr);
@@ -64,6 +65,16 @@ int main() {
       cout<<input[i];
     }
     cout<<endl;
+    continue;
+  }
+  if(s=="pwd"){
+    char cwd[PATH_MAX];
+    if(getcwd(cwd,sizeof(cwd))!=nullptr){
+      cout<<cwd<<endl;
+    }
+    else{
+      perror("pwd");
+    }
     continue;
   }
   if(s=="type"){
