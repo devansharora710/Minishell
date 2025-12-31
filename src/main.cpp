@@ -85,7 +85,17 @@ int main() {
     }
     while(!dir.empty() && dir[0]==' ')dir.erase(0,1);
     if(chdir(dir.c_str())==0){
-
+    }
+    else if(dir=="~"){
+      const char* home=getenv("HOME");
+      if(home==nullptr){
+        cerr<<"cd: HOME not set"<<endl;
+        continue;
+      }   
+      if(chdir(home)!=0){
+          cerr<<"cd: "<<home<<": No such file or directory"<<endl;
+      }
+      continue;
     }
     else{
       cout<<"cd: "<<dir<<": No such file or directory"<<endl;
