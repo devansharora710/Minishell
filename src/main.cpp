@@ -81,19 +81,20 @@ int main() {
     continue;
   }
   vector<string> args=split_args(input);
+  if(args.empty())continue;
   string cmd=args[0];
   string full=find_executable (cmd,path_dirs);
   if(!full.empty()){
     vector<char*> argv;
     for(auto &arg:args){
-      argv.push_back(arg);
+      argv.push_back(const_cast<char*>(arg.c_str()));
     }
     argv.push_back(nullptr);
     pid_t pid=fork();
     if(pid==0){
       execv(full.c_str(),argv.data());
       perror("execv");
-      exit(1);
+      exit(1);  
     }
     else if(pid>0){
       wait(nullptr);
