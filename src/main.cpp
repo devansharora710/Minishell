@@ -79,7 +79,7 @@ int main() {
   }
   if(s=="type"){
     string x=input.substr(5);
-    if(x=="echo" || x=="type" || x=="exit"){
+    if(x=="echo" || x=="type" || x=="exit" || x=="pwd"){
       cout<<x<<" is a shell builtin"<<endl;
       continue;
     }
