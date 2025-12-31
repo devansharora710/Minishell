@@ -77,9 +77,24 @@ int main() {
     }
     continue;
   }
+  if(input.size()>=2 && input[0]=='c' && input[1]=='d'){
+    string dir=input.substr(3);
+    if(dir.empty()){
+      cerr<<"cd: missing argument"<<endl;
+      continue;
+    }
+    while(!dir.empty() && dir[0]==' ')dir.erase(0,1);
+    if(chdir(dir.c_str())==0){
+
+    }
+    else{
+      cout<<"cd: "<<dir<<": No such file or directory"<<endl;
+    }
+    continue;
+  }
   if(s=="type"){
     string x=input.substr(5);
-    if(x=="echo" || x=="type" || x=="exit" || x=="pwd"){
+    if(x=="echo" || x=="type" || x=="exit" || x=="pwd" || x=="cd"){
       cout<<x<<" is a shell builtin"<<endl;
       continue;
     }
