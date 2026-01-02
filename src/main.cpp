@@ -133,7 +133,6 @@ int main() {
     }
     continue;
   }
-  if(args.empty())continue;
   string cmd=args[0];
   string full=find_executable (cmd,path_dirs);
   if(!full.empty()){
