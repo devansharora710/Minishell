@@ -39,9 +39,17 @@ vector<string> split_args(const string& input) {
     string temp;
     bool quote=false;
     bool dquote=false;
+    bool prev=false;
     for(int i=0;i<input.size();i++){
       char c=input[i];
-      if(c=='\"'){
+      if(prev){
+        temp.push_back(c);
+        prev=false;
+      }
+      else if(c=='\\' && !quote && !dquote){
+        prev=true;
+      }
+      else if(c=='\"'){
         dquote=!dquote;
       }
       else if(c=='\'' && !dquote){
