@@ -133,7 +133,7 @@ int main() {
       args.erase(args.begin()+i,args.begin()+i+2);
       break;
     }
-    else if(args[i]==">>"){
+    else if(args[i]==">>" || args[i]=="1>>"){
       if(i+1>=args.size()){
         cerr<<"syntax error: no file specified after >"<<endl;
         brk=true;
