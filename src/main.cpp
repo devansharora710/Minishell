@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <dirent.h>
 #include<vector>
 #include <sys/stat.h>
 #include <cstdlib> 
@@ -13,21 +14,7 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 using namespace std;
-int handle_tab(int count ,int key){
-  string current_text=rl_line_buffer;
-  if(current_text=="ech"){
-    rl_insert_text("o ");
-    rl_redisplay(); 
-  }
-  else if (current_text == "exi") {
-        rl_insert_text("t ");
-        rl_redisplay();
-    }
-    else {
-        rl_ding(); 
-    }
-    return 0;
-}
+
 vector<string> split_path( const string &s){
   vector<string> dirs;
   string curr="";
@@ -95,6 +82,50 @@ vector<string> split_args(const string& input) {
       args.push_back(temp);
     }
     return args;
+}
+vector<string> find_exec_matches(const string &prefix,const vector<string> &path_dirs){
+  vector<string> matches;
+  struct stat st;
+  for(const auto &dir:path_dirs){
+    DIR *dp=opendir(dir.c_str());
+    if(!dp)continue;
+    struct dirent *entry;
+    while((entry=readdir(dp))!=nullptr){
+      string name=entry->d_name;
+      if(name.rfind(prefix,0)==0){
+        string full=dir+"/"+name;
+        if(stat(full.c_str(),&st)==0 && S_ISREG(st.st_mode) && access(full.c_str(),X_OK)==0){
+          matches.push_bacK(name);
+        }
+      }
+      closedir(dp);
+    }
+  }
+  return matches;
+}
+int handle_tab(int count ,int key){
+  string current_text=rl_line_buffer;
+  if(current_text=="ech"){
+    rl_insert_text("o ");
+    rl_redisplay(); 
+    return 0;
+  }
+  else if (current_text == "exi") {
+        rl_insert_text("t ");
+        rl_redisplay();
+        return 0;
+  }
+  auto matches=find_exec_matches(current_text,path_dirs);
+  if(matches.size()==1){
+     rl_delete_text(0, rl_end);
+        rl_point = 0;
+        rl_insert_text((matches[0] + " ").c_str());
+        rl_redisplay();
+  }
+    else {
+        rl_ding(); 
+    }
+    return 0;
 }
 int main() {
   // Flush after every std::cout / std:cerr
