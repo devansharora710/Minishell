@@ -8,6 +8,7 @@
 #include <sstream>
 #include <limits.h>
 #include <cctype>
+#include <fcntl.h>
 using namespace std;
 vector<string> split_path( const string &s){
   vector<string> dirs;
@@ -89,14 +90,44 @@ int main() {
     string path_str=path_raw;
     path_dirs=split_path(path_str);
   }
+  int saved_stdout=dup(STDOUT_FILENO);
   while(true){
-   cout << "$ ";
+  dup2(saved_stdout,STDOUT_FILENO);
+  cout << "$ ";
   string input;
   getline(cin,input);
   if(input=="exit")break;
   string s=input.substr(0,4);
   vector<string> args=split_args(input);
+  bool redirect=false;
+  bool brk=false;
+  string out_file;
   if(args.empty())continue;
+  for(int i=0;i<args.size();i++){
+    if(args[i]==">"){
+      if(i+1>=args.size()){
+        cerr<<"syntax error: no file specified after >"<<endl;
+        brk=true;
+        break;
+      }
+      redirect=true;
+      out_file=args[i+1];
+      args.erase(args.begin()+i,args.begin()+i+2);
+      break;
+    }
+    if(brk){
+      continue;
+    }
+    if(redirect){
+      int fd = open(out_file, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+      if(fd==-1){
+        perror("open");
+        continue;
+      }
+      dup2(fd,STDOUT_FILENO);
+      close(fd);
+    }
+  }
   if(args[0]=="echo"){
     for(int i=1;i<args.size();i++){
       if(i>1)cout<<" ";
@@ -180,6 +211,6 @@ int main() {
     continue;
   }
   cout<<input<<": command not found"<<endl;
-  }
+  } 
    return 0;
 }
