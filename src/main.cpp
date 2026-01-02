@@ -7,6 +7,7 @@
 #include <sys/wait.h>
 #include <sstream>
 #include <limits.h>
+#include <cctype>
 using namespace std;
 vector<string> split_path( const string &s){
   vector<string> dirs;
@@ -36,9 +37,24 @@ string find_executable(const string& cmd,const vector<string>&path_dirs){
 vector<string> split_args(const string& input) {
     vector<string> args;
     string temp;
-    istringstream iss(input);
-    while (iss >> temp) {
-        args.push_back(temp);
+    bool quote=false;
+    for(int i=0;i<input.size();i++){
+      char c=input[i];
+      if(c=='\''){
+        quote=!quote;
+      }
+      else if(isspace(c) && !quote){
+        if(!temp.empty()){
+          args.push_back(temp);
+          temp.clear();
+        }
+      }
+      else{
+        temp.push_back(c);
+      }
+    }
+    if(!temp.empty()){
+      args.push_back(temp);
     }
     return args;
 }
@@ -60,14 +76,17 @@ int main() {
   getline(cin,input);
   if(input=="exit")break;
   string s=input.substr(0,4);
-  if(s=="echo"){
-    for(int i=5;i<input.size();i++){
-      cout<<input[i];
+  vector<string> args=split_args(input);
+  if(args.empty())continue;
+  if(args[0]=="echo"){
+    for(int i=1;i<args.size();i++){
+      if(i>1)cout<<" ";
+      cout<<args[i];
     }
     cout<<endl;
     continue;
   }
-  if(s=="pwd"){
+  if(args[0]=="pwd"){
     char cwd[PATH_MAX];
     if(getcwd(cwd,sizeof(cwd))!=nullptr){
       cout<<cwd<<endl;
@@ -77,33 +96,30 @@ int main() {
     }
     continue;
   }
-  if(input.size()>=2 && input[0]=='c' && input[1]=='d'){
-    string dir=input.substr(3);
-    if(dir.empty()){
+  if(args[0]=="cd"){
+    if(args.size()<2){
       cerr<<"cd: missing argument"<<endl;
       continue;
     }
-    while(!dir.empty() && dir[0]==' ')dir.erase(0,1);
-    if(chdir(dir.c_str())==0){
-    }
-    else if(dir=="~"){
+    string dir=args[1];
+    if(dir=="~"){
       const char* home=getenv("HOME");
-      if(home==nullptr){
+      if(!home){
         cerr<<"cd: HOME not set"<<endl;
         continue;
-      }   
-      if(chdir(home)!=0){
-          cerr<<"cd: "<<home<<": No such file or directory"<<endl;
       }
-      continue;
+      dir=home;
     }
-    else{
-      cout<<"cd: "<<dir<<": No such file or directory"<<endl;
+    if(chdir(dir.c_str())!=0){
+      perror("cd");
     }
     continue;
   }
-  if(s=="type"){
-    string x=input.substr(5);
+  if(args[0]=="type"){
+    if(args.size()==1){
+      continue;
+    }
+    string x=args[1];
     if(x=="echo" || x=="type" || x=="exit" || x=="pwd" || x=="cd"){
       cout<<x<<" is a shell builtin"<<endl;
       continue;
@@ -111,12 +127,12 @@ int main() {
     string full=find_executable(x,path_dirs);
     if(!full.empty()){
       cout<<x<<" is "<<full<<endl;
-      continue;
     }
-    cout<<x<<": not found"<<endl;
+    else{
+      cout<<x<<": not found"<<endl;
+    }
     continue;
   }
-  vector<string> args=split_args(input);
   if(args.empty())continue;
   string cmd=args[0];
   string full=find_executable (cmd,path_dirs);
