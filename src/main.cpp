@@ -9,7 +9,25 @@
 #include <limits.h>
 #include <cctype>
 #include <fcntl.h>
+#include <termios.h>
+#include <readline/readline.h>
+#include <readline/history.h>
 using namespace std;
+int handle_tab(int count ,int key){
+  string current_text=rl_line_buffer;
+  if(current_text=="ech"){
+    rl_insert_text("o ");
+    rl_redisplay(); 
+  }
+  else if (current_text == "exi") {
+        rl_insert_text("t ");
+        rl_redisplay();
+    }
+    else {
+        rl_ding(); 
+    }
+    return 0;
+}
 vector<string> split_path( const string &s){
   vector<string> dirs;
   string curr="";
@@ -82,7 +100,8 @@ int main() {
   // Flush after every std::cout / std:cerr
   cout << std::unitbuf;
   cerr << std::unitbuf;
-
+  rl_bind_key('\t',handle_tab);
+  string prompt="$ ";
   // TODO: Uncomment the code below to pass the first stage
   const char* path_raw=getenv("PATH");
   vector<string> path_dirs;
@@ -92,21 +111,14 @@ int main() {
   }
   int saved_stdout=dup(STDOUT_FILENO);
   int saved_stderr=dup(STDERR_FILENO);
-  bool prev1=false,prev2=false;
   while(true){
+  char* cmmd=readline(prompt.c_str());
+  string input{cmmd}; 
   vector<string> args;
   dup2(saved_stdout,STDOUT_FILENO);
   dup2(saved_stderr,STDERR_FILENO);
-  if(!prev1 && !prev2)cout<< "$ ";
-  else if(prev1){
-    args.push_back("echo");
-    prev1=false;
-  }
-  else if(prev2){
-    args.push_back("exit");
-    prev2=false;
-  }
-  string input;
+  cout<< "$ ";
+  string input; 
   getline(cin,input);
   if(input=="exit")break;
   if(input=="ech\t"){
