@@ -106,6 +106,8 @@ int main() {
   bool redirect_app=false;
   bool brk=false;
   bool brke=false;
+  bool redircterr_app=false;
+  string out_file_err_app;
   string out_file_err;
   string out_file;
   string out_file_app;
@@ -144,6 +146,17 @@ int main() {
       args.erase(args.begin()+i,args.begin()+i+2);
       break;
     }
+    else if(args[i]=="2>>"){
+       if(i+1>=args.size()){
+        cerr<<"syntax error:no file specified after >"<<endl;
+        brke=true;
+        break;
+      }
+      redircterr_app=true;
+      out_file_err_app=args[i+1];
+      args.erase(args.begin()+i,args.begin()+i+2);
+      break;
+    }
     }
     if(brk || brke){
       continue;
@@ -173,6 +186,15 @@ int main() {
         continue;
       }
       dup2(fd,STDOUT_FILENO);
+      close(fd);
+    }
+    if(redircterr_app){
+      int fd=open(out_file_err.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
+      if(fd==-1){
+        perror("open");
+        continue;
+      }
+      dup2(fd,STDERR_FILENO);
       close(fd);
     }
   if(args[0]=="echo"){
