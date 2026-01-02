@@ -104,7 +104,7 @@ int main() {
   string out_file;
   if(args.empty())continue;
   for(int i=0;i<args.size();i++){
-    if(args[i]==">"){
+    if(args[i]==">" || args[i]=="1>"){
       if(i+1>=args.size()){
         cerr<<"syntax error: no file specified after >"<<endl;
         brk=true;
