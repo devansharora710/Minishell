@@ -120,7 +120,7 @@ int main() {
       continue;
     }
     if(redirect){
-      int fd = open(out_file, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+      int fd = open(out_file.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666);
       if(fd==-1){
         perror("open");
         continue;
