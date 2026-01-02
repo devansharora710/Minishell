@@ -91,8 +91,10 @@ int main() {
     path_dirs=split_path(path_str);
   }
   int saved_stdout=dup(STDOUT_FILENO);
+  int saved_stderr=dup(STDERR_FILENO);
   while(true){
   dup2(saved_stdout,STDOUT_FILENO);
+  dup2(saved_stderr,STDERR_FILENO);
   cout << "$ ";
   string input;
   getline(cin,input);
@@ -100,7 +102,10 @@ int main() {
   string s=input.substr(0,4);
   vector<string> args=split_args(input);
   bool redirect=false;
+  bool redirecterr=false;
   bool brk=false;
+  bool brke=false;
+  string out_file_err;
   string out_file;
   if(args.empty())continue;
   for(int i=0;i<args.size();i++){
@@ -115,8 +120,19 @@ int main() {
       args.erase(args.begin()+i,args.begin()+i+2);
       break;
     }
+    else if(args[i]=="2>"){
+      if(i+1>=args.size()){
+        cerr<<"syntax error:no file specified after >"<<endl;
+        brke=true;
+        break;
+      }
+      redirecterr=true;
+      out_file_err=args[i+1];
+      args.erase(args.begin()+i,args.begin()+i+2);
+      break;
     }
-    if(brk){
+    }
+    if(brk || brke){
       continue;
     }
     if(redirect){
@@ -126,6 +142,15 @@ int main() {
         continue;
       }
       dup2(fd,STDOUT_FILENO);
+      close(fd);
+    }
+    if(redirecterr){
+      int fd=open(out_file_err.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666);
+      if(fd==-1){
+        perror("open");
+        continue;
+      }
+      dup2(fd,STDERR_FILENO);
       close(fd);
     }
   if(args[0]=="echo"){
