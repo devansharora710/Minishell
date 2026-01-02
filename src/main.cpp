@@ -112,14 +112,11 @@ int main() {
   int saved_stdout=dup(STDOUT_FILENO);
   int saved_stderr=dup(STDERR_FILENO);
   while(true){
+  dup2(saved_stdout,STDOUT_FILENO);
+  dup2(saved_stderr,STDERR_FILENO);
   char* cmmd=readline(prompt.c_str());
   string input{cmmd}; 
   vector<string> args;
-  dup2(saved_stdout,STDOUT_FILENO);
-  dup2(saved_stderr,STDERR_FILENO);
-  cout<< "$ ";
-  string input; 
-  getline(cin,input);
   if(input=="exit")break;
   args=split_args(input);
   bool redirect=false;
