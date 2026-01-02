@@ -43,6 +43,12 @@ vector<string> split_args(const string& input) {
     for(int i=0;i<input.size();i++){
       char c=input[i];
       if(prev){
+        if(dquote){
+          if(c=='\\' || c=='\"'){
+
+          }
+          else temp.push_back('\\');
+        }
         temp.push_back(c);
         prev=false;
         continue;
