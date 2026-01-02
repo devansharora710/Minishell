@@ -121,16 +121,6 @@ int main() {
   string input; 
   getline(cin,input);
   if(input=="exit")break;
-  if(input=="ech\t"){
-    cout<<"o ";
-    prev1=true;
-    continue;
-  }
-  if(input=="exi\t"){
-    cout<<"t ";
-    prev2=true;
-    continue;
-  }
   args=split_args(input);
   bool redirect=false;
   bool redirecterr=false;
