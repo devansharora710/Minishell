@@ -115,6 +115,7 @@ int main() {
       args.erase(args.begin()+i,args.begin()+i+2);
       break;
     }
+    }
     if(brk){
       continue;
     }
@@ -127,7 +128,6 @@ int main() {
       dup2(fd,STDOUT_FILENO);
       close(fd);
     }
-  }
   if(args[0]=="echo"){
     for(int i=1;i<args.size();i++){
       if(i>1)cout<<" ";
