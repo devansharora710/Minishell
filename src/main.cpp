@@ -103,10 +103,12 @@ int main() {
   vector<string> args=split_args(input);
   bool redirect=false;
   bool redirecterr=false;
+  bool redirect_app=false;
   bool brk=false;
   bool brke=false;
   string out_file_err;
   string out_file;
+  string out_file_app;
   if(args.empty())continue;
   for(int i=0;i<args.size();i++){
     if(args[i]==">" || args[i]=="1>"){
@@ -131,6 +133,17 @@ int main() {
       args.erase(args.begin()+i,args.begin()+i+2);
       break;
     }
+    else if(args[i]==">>"){
+      if(i+1>=args.size()){
+        cerr<<"syntax error: no file specified after >"<<endl;
+        brk=true;
+        break;
+      }
+      redirect_app=true;
+      out_file_app=args[i+1];
+      args.erase(args.begin()+i,args.begin()+i+2);
+      break;
+    }
     }
     if(brk || brke){
       continue;
@@ -151,6 +164,15 @@ int main() {
         continue;
       }
       dup2(fd,STDERR_FILENO);
+      close(fd);
+    }
+    if(redirect_app){
+      int fd=open(out_file_app.c_str(),O_WRONLY | O_CREAT | O_APPEND, 0666);
+      if(fd==-1){
+        perror("open");
+        continue;
+      }
+      dup2(fd,STDOUT_FILENO);
       close(fd);
     }
   if(args[0]=="echo"){
