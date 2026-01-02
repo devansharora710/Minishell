@@ -38,12 +38,16 @@ vector<string> split_args(const string& input) {
     vector<string> args;
     string temp;
     bool quote=false;
+    bool dquote=false;
     for(int i=0;i<input.size();i++){
       char c=input[i];
-      if(c=='\''){
+      if(c=='\"'){
+        dquote=!dquote;
+      }
+      else if(c=='\'' && !dquote){
         quote=!quote;
       }
-      else if(isspace(c) && !quote){
+      else if(isspace(c) && !quote && !dquote){
         if(!temp.empty()){
           args.push_back(temp);
           temp.clear();
