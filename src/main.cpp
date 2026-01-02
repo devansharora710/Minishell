@@ -98,8 +98,8 @@ vector<string> find_exec_matches(const string &prefix,const vector<string> &path
           matches.push_back(name);
         }
       }
-      closedir(dp);
     }
+    closedir(dp); 
   }
   return matches;
 }
