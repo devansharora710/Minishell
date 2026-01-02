@@ -50,7 +50,7 @@ vector<string> split_args(const string& input) {
       else if(c=='\\' && !quote && !dquote){
         prev=true;
       }
-      else if(c=='\"'){
+      else if(c=='\"' && !quote){
         dquote=!dquote;
       }
       else if(c=='\'' && !dquote){
