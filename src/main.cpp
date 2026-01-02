@@ -102,16 +102,21 @@ int main() {
       continue;
     }
     string dir=args[1];
-    if(dir=="~"){
+    if(chdir(dir.c_str())==0){
+    }
+    else if(dir=="~"){
       const char* home=getenv("HOME");
-      if(!home){
+      if(home==nullptr){
         cerr<<"cd: HOME not set"<<endl;
         continue;
+      }   
+      if(chdir(home)!=0){
+          cerr<<"cd: "<<home<<": No such file or directory"<<endl;
       }
-      dir=home;
+      continue;
     }
-    if(chdir(dir.c_str())!=0){
-      perror("cd");
+    else{
+      cout<<"cd: "<<dir<<": No such file or directory"<<endl;
     }
     continue;
   }
