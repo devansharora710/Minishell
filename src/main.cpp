@@ -44,9 +44,7 @@ vector<string> split_args(const string& input) {
       char c=input[i];
       if(prev){
         if(dquote){
-          if(c=='\\' || c=='\"'){
-
-          }
+          if(c=='\\' || c=='\"')
           else temp.push_back('\\');
         }
         temp.push_back(c);
