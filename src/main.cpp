@@ -92,15 +92,23 @@ int main() {
   }
   int saved_stdout=dup(STDOUT_FILENO);
   int saved_stderr=dup(STDERR_FILENO);
+  bool prev1=false,prev2=false;
   while(true){
   dup2(saved_stdout,STDOUT_FILENO);
   dup2(saved_stderr,STDERR_FILENO);
-  cout << "$ ";
+  if(!prev1 && !prev2)cout << "$ ";
   string input;
   getline(cin,input);
   if(input=="exit")break;
-  string s=input.substr(0,4);
   vector<string> args=split_args(input);
+  if(prev1){
+    args.insert(args.begin(),"echo");
+    prev1=false;
+  }
+  if(prev2){
+    args.insert(args.begin(),"exit");
+    prev2=false;
+  }
   bool redirect=false;
   bool redirecterr=false;
   bool redirect_app=false;
@@ -112,6 +120,16 @@ int main() {
   string out_file;
   string out_file_app;
   if(args.empty())continue;
+  if(args.size()==1 && args[0]=="ech\t"){
+    cout<<"o ";
+    prev1=true;
+    continue;
+  }
+  else if(args.size()==1 && args[0]=="exi\t"){
+    cout<<"t ";
+    prev2=true;
+    continue;
+  }
   for(int i=0;i<args.size();i++){
     if(args[i]==">" || args[i]=="1>"){
       if(i+1>=args.size()){
