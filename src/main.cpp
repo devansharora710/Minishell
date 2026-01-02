@@ -14,7 +14,7 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 using namespace std;
-
+vector<string> path_dirs;
 vector<string> split_path( const string &s){
   vector<string> dirs;
   string curr="";
@@ -135,7 +135,7 @@ int main() {
   string prompt="$ ";
   // TODO: Uncomment the code below to pass the first stage
   const char* path_raw=getenv("PATH");
-  vector<string> path_dirs;
+
   if(path_raw!=nullptr){
     string path_str=path_raw;
     path_dirs=split_path(path_str);
