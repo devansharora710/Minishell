@@ -95,7 +95,7 @@ vector<string> find_exec_matches(const string &prefix,const vector<string> &path
       if(name.rfind(prefix,0)==0){
         string full=dir+"/"+name;
         if(stat(full.c_str(),&st)==0 && S_ISREG(st.st_mode) && access(full.c_str(),X_OK)==0){
-          matches.push_bacK(name);
+          matches.push_back(name);
         }
       }
       closedir(dp);
