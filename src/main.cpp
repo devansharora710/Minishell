@@ -189,7 +189,7 @@ int main() {
       close(fd);
     }
     if(redircterr_app){
-      int fd=open(out_file_err.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
+      int fd=open(out_file_err_app.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
       if(fd==-1){
         perror("open");
         continue;
