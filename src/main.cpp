@@ -159,7 +159,6 @@
         rl_delete_text(0, rl_end);
         rl_point = 0;
         rl_insert_text((current_text + ans).c_str());
-        rl_on_new_line();
         rl_redisplay();
         return 0;
       }
