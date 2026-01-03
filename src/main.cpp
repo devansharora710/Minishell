@@ -127,10 +127,40 @@
           return 0;
     }
     if(matches.size()>1){
-      if(!tab_pressed_once || last_prefix != current_text){
-        rl_ding();    
+      if(!tab_pressed_once || last_prefix != current_text){ 
         tab_pressed_once=true;
         last_prefix=current_text;
+        int size_common=0;
+        string ans="";
+        bool flag=true;
+        for(int i=current_text.size();i<matches[0].size();i++){
+          for(int j=1;j<matches.size();j++){
+            if(matches[j].size()<=i){
+              flag=false;
+              break;
+            }
+            else if(matches[j][i]!=matches[0][i]){
+              flag=false;
+              break;
+            }
+          }
+          if(!flag){
+            break;
+          }
+          else{
+            ans.push_back(matches[0][i]);
+          }
+        }
+        if(ans.size()==0){
+          rl_ding();
+          return 0;
+        }
+        cout<<endl;
+        rl_delete_text(0, rl_end);
+        rl_point = 0;
+        rl_insert_text((current_text + ans).c_str());
+        rl_on_new_line();
+        rl_redisplay();
         return 0;
       }
       sort(matches.begin(),matches.end());
