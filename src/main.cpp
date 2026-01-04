@@ -300,6 +300,7 @@
         if(is_builtin(left[0])){
           run_builtin(left);
           cout.flush(); 
+          exit(0);
         }
         else exec_external(left);
       }
@@ -307,7 +308,11 @@
       if(pid2==0){
         dup2(fd[0],STDIN_FILENO);
         close(fd[1]);close(fd[0]);
-        if(is_builtin(right[0]))run_builtin(right);
+        if(is_builtin(right[0])){
+          run_builtin(right);
+          cout.flush();
+          exit(0);
+        }
         else exec_external(right);
       }
       close(fd[0]);
