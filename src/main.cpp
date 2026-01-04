@@ -86,6 +86,71 @@
       }
       return args;
   }
+  bool is_builtin(const string &cmd){
+    return (cmd=="echo" || cmd=="pwd" || cmd=="cd" || cmd=="type" || cmd=="exit");
+  }
+  void run_builtin(const vector<string>&args){
+    if(args[0]=="echo"){
+      for(int i=1;i<args.size();i++){
+        if(i>1)cout<<" ";
+        cout<<args[i];
+      }
+      cout<<endl;
+      return;
+    }
+    if(args[0]=="pwd"){
+      char cwd[PATH_MAX];
+      if(getcwd(cwd,sizeof(cwd))!=nullptr){
+        cout<<cwd<<endl;
+      }
+      else{
+        perror("pwd");
+      }
+      return;
+    }
+    if(args[0]=="cd"){
+      if(args.size()<2){
+        cerr<<"cd: missing argument"<<endl;
+        return;
+      }
+      string dir=args[1];
+      if(chdir(dir.c_str())==0){
+      }
+      else if(dir=="~"){
+        const char* home=getenv("HOME");
+        if(home==nullptr){
+          cerr<<"cd: HOME not set"<<endl;
+          return;
+        }   
+        if(chdir(home)!=0){
+            cerr<<"cd: "<<home<<": No such file or directory"<<endl;
+        }
+        return;
+      }
+      else{
+        cout<<"cd: "<<dir<<": No such file or directory"<<endl;
+      }
+      return;
+    }
+    if(args[0]=="type"){
+      if(args.size()==1){
+        return;
+      }
+      string x=args[1];
+      if(x=="echo" || x=="type" || x=="exit" || x=="pwd" || x=="cd"){
+        cout<<x<<" is a shell builtin"<<endl;
+        return;
+      }
+      string full=find_executable(x,path_dirs);
+      if(!full.empty()){
+        cout<<x<<" is "<<full<<endl;
+      }
+      else{
+        cout<<x<<": not found"<<endl;
+      }
+      return;
+    }
+  }
   vector<string> find_exec_matches(const string &prefix,const vector<string> &path_dirs){
     vector<string> matches;
     struct stat st;
@@ -222,22 +287,46 @@
       vector<string> right(it+1,args.end());
       int fd[2];
       pipe(fd);
-      if(fork()==0){
+      int cnt=0;
+      if(is_builtin(left[0])){
         dup2(fd[1],STDOUT_FILENO);
         close(fd[0]);
         close(fd[1]);
-        exec_external(left);
+        run_builtin(left);
+        dup2(saved_stdout,STDOUT_FILENO);
       }
-      if(fork()==0){
+      else{
+        cnt++;
+        if(fork()==0){
+          dup2(fd[1],STDOUT_FILENO);
+          close(fd[0]);
+          close(fd[1]);
+          exec_external(left);
+        }
+      }
+      if(is_builtin(right[0])){
+        int saved_in=dup(STDIN_FILENO);
         dup2(fd[0],STDIN_FILENO);
         close(fd[1]);
         close(fd[0]);
-        exec_external(right);
+        run_builtin(right);
+        dup2(saved_in,STDIN_FILENO);
+        close(saved_in);
+      }
+      else{
+        cnt++;
+        if(fork()==0){
+          dup2(fd[0],STDIN_FILENO);
+          close(fd[1]);
+          close(fd[0]);
+          exec_external(right);
+        }
       }
       close(fd[0]);
       close(fd[1]);
-      wait(nullptr);
-      wait(nullptr);
+      while(cnt--){
+        wait(nullptr);
+      }
       continue;
     }
     bool redirect=false;
@@ -335,64 +424,8 @@
         dup2(fd,STDERR_FILENO);
         close(fd);
       }
-    if(args[0]=="echo"){
-      for(int i=1;i<args.size();i++){
-        if(i>1)cout<<" ";
-        cout<<args[i];
-      }
-      cout<<endl;
-      continue;
-    }
-    if(args[0]=="pwd"){
-      char cwd[PATH_MAX];
-      if(getcwd(cwd,sizeof(cwd))!=nullptr){
-        cout<<cwd<<endl;
-      }
-      else{
-        perror("pwd");
-      }
-      continue;
-    }
-    if(args[0]=="cd"){
-      if(args.size()<2){
-        cerr<<"cd: missing argument"<<endl;
-        continue;
-      }
-      string dir=args[1];
-      if(chdir(dir.c_str())==0){
-      }
-      else if(dir=="~"){
-        const char* home=getenv("HOME");
-        if(home==nullptr){
-          cerr<<"cd: HOME not set"<<endl;
-          continue;
-        }   
-        if(chdir(home)!=0){
-            cerr<<"cd: "<<home<<": No such file or directory"<<endl;
-        }
-        continue;
-      }
-      else{
-        cout<<"cd: "<<dir<<": No such file or directory"<<endl;
-      }
-      continue;
-    }
-    if(args[0]=="type"){
-      if(args.size()==1){
-        continue;
-      }
-      string x=args[1];
-      if(x=="echo" || x=="type" || x=="exit" || x=="pwd" || x=="cd"){
-        cout<<x<<" is a shell builtin"<<endl;
-        continue;
-      }
-      string full=find_executable(x,path_dirs);
-      if(!full.empty()){
-        cout<<x<<" is "<<full<<endl;
-      }
-      else{
-        cout<<x<<": not found"<<endl;
-      }
+    if(is_builtin(args[0])){
+      run_builtin(args);
       continue;
     }
     string cmd=args[0];
