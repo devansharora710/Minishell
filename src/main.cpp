@@ -177,6 +177,21 @@
     tab_pressed_once=false;
     return 0;
   }
+  void exec_external(const vector<string> &args){
+    string full=find_executable(args[0],path_dirs);
+    if(full.empty()){
+      cerr<<args[0]<<": command not found"<<endl;
+      exit(1);
+    }
+    vector<char*> argv;
+    for(const auto &a:args){
+      argv.push_back(const_cast<char*>(a.c_str()));
+    } 
+    argv.push_back(nullptr);
+    execv(full.c_str(),argv.data());
+    perror("execv");
+    exit(1);
+  }
   int main() {
     // Flush after every std::cout / std:cerr
     cout << std::unitbuf;
@@ -200,6 +215,31 @@
     vector<string> args;
     if(input=="exit")break;
     args=split_args(input);
+    if(args.empty())continue;
+    auto it=find(args.begin(),args.end(),"|");
+    if(it!=args.end()){
+      vector<string> left(args.begin(),it);
+      vector<string> right(it+1,args.end());
+      int fd[2];
+      pipe(fd);
+      if(fork()==0){
+        dup2(fd[1],STDOUT_FILENO);
+        close(fd[0]);
+        close(fd[1]);
+        exec_external(left);
+      }
+      if(fork()==0){
+        dup2(fd[0],STDIN_FILENO);
+        close(fd[1]);
+        close(fd[0]);
+        exec_external(right);
+      }
+      close(fd[0]);
+      close(fd[1]);
+      wait(nullptr);
+      wait(nullptr);
+      continue;
+    }
     bool redirect=false;
     bool redirecterr=false;
     bool redirect_app=false;
@@ -210,7 +250,6 @@
     string out_file_err;
     string out_file;
     string out_file_app;
-    if(args.empty())continue;
     for(int i=0;i<args.size();i++){
       if(args[i]==">" || args[i]=="1>"){
         if(i+1>=args.size()){
