@@ -293,46 +293,27 @@
       vector<string> right(it+1,args.end());
       int fd[2];
       pipe(fd);
-      int cnt=0;
-      if(is_builtin(left[0])){
+      pid_t pid1=fork();
+      if(pid1==0){
         dup2(fd[1],STDOUT_FILENO);
-        close(fd[0]);
-        close(fd[1]);
-        run_builtin(left);
-        dup2(saved_stdout,STDOUT_FILENO);
-      }
-      else{
-        cnt++;
-        if(fork()==0){
-          dup2(fd[1],STDOUT_FILENO);
-          close(fd[0]);
-          close(fd[1]);
-          exec_external(left);
+        close(fd[0]);close(fd[1]);
+        if(is_builtin(left[0])){
+          run_builtin(left);
+          cout.flush(); 
         }
+        else exec_external(left);
       }
-      if(is_builtin(right[0])){
-        close(fd[1]);
-        drain_fd(fd[0]);
-        close(fd[0]);
-        run_builtin(right);
-      }
-      else{
-        cnt++;
-        if(fork()==0){
-          int saved_in=dup(STDIN_FILENO);
-          dup2(fd[0],STDIN_FILENO);
-          close(fd[1]);
-          close(fd[0]);
-          exec_external(right);
-          dup2(saved_in,STDIN_FILENO);
-          close(saved_in);
-        }
+      pid_t pid2=fork();
+      if(pid2==0){
+        dup2(fd[0],STDIN_FILENO);
+        close(fd[1]);close(fd[0]);
+        if(is_builtin(right[0]))run_builtin(right);
+        else exec_external(right);
       }
       close(fd[0]);
       close(fd[1]);
-      while(cnt--){
-        wait(nullptr);
-      }
+      waitpid(pid1,nullptr,0);
+      waitpid(pid2,nullptr,0);
       continue;
     }
     bool redirect=false;
