@@ -18,6 +18,12 @@
   vector<string> path_dirs;
   string last_prefix="";
   bool tab_pressed_once=false;
+  void drain_fd(int fd){
+    char buf[4096];
+    while(read(fd,buf,sizeof(bugf))>0){
+      
+    }
+  }
   vector<string> split_path( const string &s){
     vector<string> dirs;
     string curr="";
@@ -305,21 +311,21 @@
         }
       }
       if(is_builtin(right[0])){
-        int saved_in=dup(STDIN_FILENO);
-        dup2(fd[0],STDIN_FILENO);
         close(fd[1]);
+        drain_fd(fd[0]);
         close(fd[0]);
         run_builtin(right);
-        dup2(saved_in,STDIN_FILENO);
-        close(saved_in);
       }
       else{
         cnt++;
         if(fork()==0){
+          int saved_in=dup(STDIN_FILENO);
           dup2(fd[0],STDIN_FILENO);
           close(fd[1]);
           close(fd[0]);
           exec_external(right);
+          dup2(saved_in,STDIN_FILENO);
+          close(saved_in);
         }
       }
       close(fd[0]);
