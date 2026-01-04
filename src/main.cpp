@@ -20,7 +20,7 @@
   bool tab_pressed_once=false;
   void drain_fd(int fd){
     char buf[4096];
-    while(read(fd,buf,sizeof(bugf))>0){
+    while(read(fd,buf,sizeof(buf))>0){
       
     }
   }
