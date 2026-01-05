@@ -364,6 +364,10 @@
     // Flush after every std::cout / std:cerr
     cout << std::unitbuf;
     cerr << std::unitbuf;
+    const char* histfile=getenv("HISTFILE");
+    if(histfile!=nullptr){
+      load_history_file(histfile);
+    }
     rl_bind_key('\t',handle_tab);
     string prompt="$ ";
     // TODO: Uncomment the code below to pass the first stage
@@ -385,7 +389,10 @@
     }
     save_history.push_back(input);
     vector<string> args;
-    if(input=="exit")break;
+    if(input=="exit"){
+      write_to_history(histfile);
+      break;
+    }
     args=split_args(input);
     if(args.empty())continue;
     auto pipeline=split_pipeline(args);
