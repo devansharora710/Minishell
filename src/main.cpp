@@ -106,7 +106,7 @@
     string line;
     while(getline(fin,line)){
       if(line.empty())continue;
-      add_history(line);
+      add_history(line.c_str());
       save_history.push_back(line);
     }
   }
