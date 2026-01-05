@@ -1,34 +1,44 @@
-[![progress-banner](https://backend.codecrafters.io/progress/shell/cd62a068-b92e-4f67-a628-0ec1dcf30783)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# minishell 🐚
 
-This is a starting point for C++ solutions to the
-["Build Your Own Shell" Challenge](https://app.codecrafters.io/courses/shell/overview).
+`minishell` is a fully functional **Unix-like command-line shell** implemented in **C++**, designed to closely emulate core behavior of Bash.  
+The project was built from scratch to gain hands-on experience with **process control, file descriptors, pipelines, redirection, terminal interaction, and shell parsing logic**.
 
-In this challenge, you'll build your own POSIX compliant shell that's capable of
-interpreting shell commands, running external programs and builtin commands like
-cd, pwd, echo and more. Along the way, you'll learn about shell command parsing,
-REPLs, builtin commands, and more.
+This shell supports **built-in commands, execution of external executables, pipelines, I/O redirection, command history, and tab autocompletion**, all implemented using low-level POSIX system calls.
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+---
 
-# Passing the first stage
+## 📌 Key Highlights
 
-The entry point for your `shell` implementation is in `src/main.cpp`. Study and
-uncomment the relevant code, and push your changes to pass the first stage:
+- Written entirely in **C++**
+- Uses **POSIX system calls** (`fork`, `execv`, `pipe`, `dup2`, etc.)
+- Integrated with **GNU Readline** for interactive input
+- Clean separation between parsing, execution, redirection, and history handling
+- Designed with correctness and resource safety in mind
 
+---
+
+## ✨ Features Overview
+
+- ✅ Built-in shell commands
+- ✅ External command execution via `$PATH`
+- ✅ Pipelines (`|`)
+- ✅ Stdout & stderr redirection (`>`, `>>`, `2>`, `2>>`)
+- ✅ Persistent command history
+- ✅ Tab-based autocompletion
+- ✅ Quoting & escape handling
+
+---
+
+## 🔹 Executing External Commands
+
+- External commands are located by searching directories listed in the `$PATH` environment variable
+- The shell:
+  1. Calls `fork()` to create a child process
+  2. Replaces the child process using `execv()`
+  3. Parent process waits using `wait()`
+
+Example:
 ```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
-```
-
-Time to move on to the next stage!
-
-# Stage 2 & beyond
-
-Note: This section is for stages 2 and beyond.
-
-1. Ensure you have `cmake` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main.cpp`.
-1. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+ls
+gcc main.cpp
+./a.out
