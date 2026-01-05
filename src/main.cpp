@@ -382,8 +382,15 @@
     while(true){
     dup2(saved_stdout,STDOUT_FILENO);
     dup2(saved_stderr,STDERR_FILENO);
-    char* cmmd=readline(prompt.c_str());
-    string input{cmmd}; 
+    char* cmmd=readline(prompt.c_str()); 
+    if(cmmd==nullptr){
+      if(histfile!=nullptr){
+        write_to_history(histfile);
+      }
+      break;
+    }
+    string input(cmmd);
+    free(cmmd);
     if(!input.empty()){
       add_history(input.c_str());
     }
