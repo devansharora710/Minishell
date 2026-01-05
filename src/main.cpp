@@ -15,9 +15,11 @@
   #include <readline/history.h>
   #include<algorithm>
   #include <fstream>
+  #include<map>
   using namespace std;
   int saved_stdout;
   int saved_stderr;
+  map<string,int> mp;
   vector<string> path_dirs;
   vector<string> save_history;
   string last_prefix="";
@@ -139,9 +141,11 @@
         }
     dup2(fd,STDOUT_FILENO);
     close(fd);
-    for(int i=0;i<save_history.size();i++){
+    int start=mp[path];
+    for(int i=start;i<save_history.size();i++){
       cout<<save_history[i]<<endl;
     }
+    mp[path]=save_history.size();
     dup2(saved_stdout,STDOUT_FILENO);
     return;
   }
