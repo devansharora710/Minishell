@@ -127,16 +127,10 @@
     return;
   }
   void append_to_history(const string &path){
-    int cnt=0;
     ifstream fin(path);
     if(!fin.is_open()){
       perror("history");
       return;
-    }
-    string line;
-    while(getline(fin,line)){
-      if(line.empty())continue;
-      cnt++;
     }
     int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
     if(fd==-1){
@@ -145,7 +139,7 @@
         }
     dup2(fd,STDOUT_FILENO);
     close(fd);
-    for(int i=cnt;i<save_history.size();i++){
+    for(int i=0;i<save_history.size();i++){
       cout<<save_history[i]<<endl;
     }
     dup2(saved_stdout,STDOUT_FILENO);
