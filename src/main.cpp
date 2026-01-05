@@ -16,6 +16,8 @@
   #include<algorithm>
   #include <fstream>
   using namespace std;
+  int saved_stdout;
+  int saved_stderr;
   vector<string> path_dirs;
   vector<string> save_history;
   string last_prefix="";
@@ -110,6 +112,20 @@
       save_history.push_back(line);
     }
   }
+  void write_to_history(const string &path){
+    int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if(fd==-1){
+          perror("open");
+          return;
+        }
+    dup2(fd,STDOUT_FILENO);
+    close(fd);
+    for(int i=0;i<save_history.size();i++){
+      cout<<save_history[i]<<endl;
+    }
+    dup2(saved_stdout,STDOUT_FILENO);
+    return;
+  }
   void run_builtin(const vector<string>&args){
     if(args[0]=="echo"){
       for(int i=1;i<args.size();i++){
@@ -176,6 +192,9 @@
       if(args.size()==3 && args[1]=="-r"){
         load_history_file(args[2]);
         return;
+      }
+      if(args.size()==3 && args[1]=="-w"){
+        write_to_history(args[2]);
       }
       if(args.size()==2){
         string x=args[1];
@@ -326,8 +345,8 @@
       string path_str=path_raw;
       path_dirs=split_path(path_str);
     }
-    int saved_stdout=dup(STDOUT_FILENO);
-    int saved_stderr=dup(STDERR_FILENO);
+    saved_stdout=dup(STDOUT_FILENO);
+    saved_stderr=dup(STDERR_FILENO);
     while(true){
     dup2(saved_stdout,STDOUT_FILENO);
     dup2(saved_stderr,STDERR_FILENO);
