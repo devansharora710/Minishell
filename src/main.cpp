@@ -14,6 +14,7 @@
   #include <readline/readline.h>
   #include <readline/history.h>
   #include<algorithm>
+  #include <fstream>
   using namespace std;
   vector<string> path_dirs;
   vector<string> save_history;
@@ -96,6 +97,19 @@
   bool is_builtin(const string &cmd){
     return (cmd=="echo" || cmd=="pwd" || cmd=="cd" || cmd=="type" || cmd=="exit" || cmd=="history");
   }
+  void load_history_file(const string &path){
+    ifstream fin(path);
+    if(!fin.is_open()){
+      perror("history");
+      return;
+    }
+    string line;
+    while(getline(fin,line)){
+      if(line.empty())continue;
+      add_history(line);
+      save_history.push_back(line);
+    }
+  }
   void run_builtin(const vector<string>&args){
     if(args[0]=="echo"){
       for(int i=1;i<args.size();i++){
@@ -159,7 +173,11 @@
     }
     if(args[0]=="history"){
       int start=0;
-      if(args.size()>1){
+      if(args.size()==3 && args[1]=="-r"){
+        load_history_file(args[2]);
+        return;
+      }
+      if(args.size()==2){
         string x=args[1];
         int n=stoi(x);
         start=save_history.size()-n;
