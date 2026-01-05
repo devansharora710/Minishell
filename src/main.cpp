@@ -93,7 +93,7 @@
       return args;
   }
   bool is_builtin(const string &cmd){
-    return (cmd=="echo" || cmd=="pwd" || cmd=="cd" || cmd=="type" || cmd=="exit");
+    return (cmd=="echo" || cmd=="pwd" || cmd=="cd" || cmd=="type" || cmd=="exit" || cmd=="history");
   }
   void run_builtin(const vector<string>&args){
     if(args[0]=="echo"){
@@ -143,7 +143,7 @@
         return;
       }
       string x=args[1];
-      if(x=="echo" || x=="type" || x=="exit" || x=="pwd" || x=="cd"){
+      if(x=="echo" || x=="type" || x=="exit" || x=="pwd" || x=="cd" || x=="history"){
         cout<<x<<" is a shell builtin"<<endl;
         return;
       }
