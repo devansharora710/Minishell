@@ -160,7 +160,8 @@
     if(args[0]=="history"){
       int start=0;
       if(args.size()>1){
-        int n=args[1];
+        string x=args[1];
+        int n=stoi(x);
         start=save_history.size()-n;
       }
       for(int i=start;i<save_history.size();i++){
