@@ -391,7 +391,7 @@
     vector<string> args;
     if(input=="exit"){
       write_to_history(histfile);
-      break;
+      return 0;
     }
     args=split_args(input);
     if(args.empty())continue;
