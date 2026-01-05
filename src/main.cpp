@@ -158,7 +158,12 @@
       return;
     }
     if(args[0]=="history"){
-      for(int i=0;i<save_history.size();i++){
+      int start=0;
+      if(args.size()>1){
+        int n=args[1];
+        start=save_history.size()-n;
+      }
+      for(int i=start;i<save_history.size();i++){
         cout<<"    "<<i+1<<"  "<<save_history[i]<<endl;
       }
       return;
