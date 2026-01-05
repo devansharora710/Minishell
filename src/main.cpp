@@ -16,6 +16,7 @@
   #include<algorithm>
   using namespace std;
   vector<string> path_dirs;
+  vector<string> save_history;
   string last_prefix="";
   bool tab_pressed_once=false;
   void drain_fd(int fd){
@@ -153,6 +154,12 @@
       }
       else{
         cout<<x<<": not found"<<endl;
+      }
+      return;
+    }
+    if(args[0]=="history"){
+      for(int i=0;i<save_history.size();i++){
+        cout<<"    "<<i+1<<"  "<<save_history[i]<<endl;
       }
       return;
     }
@@ -302,6 +309,7 @@
     dup2(saved_stderr,STDERR_FILENO);
     char* cmmd=readline(prompt.c_str());
     string input{cmmd}; 
+    save_history.push_back(input);
     vector<string> args;
     if(input=="exit")break;
     args=split_args(input);
