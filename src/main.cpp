@@ -263,6 +263,25 @@
     perror("execv");
     exit(1);
   }
+  vector<vector<string>> split_pipeline(const vector<string>&args){
+    vector<vector<string>> cmds;
+    vector<string> current;
+    for(const auto &a:args){
+      if(a=="|"){
+        if(!current.empty()){
+          cmds.push_back(current);
+          current.clear();
+        }
+      }
+      else{
+        current.push_back(a);
+      }
+    }
+    if(!current.empty()){
+      cmds.push_back(current);
+    }
+    return cmds;
+  }
   int main() {
     // Flush after every std::cout / std:cerr
     cout << std::unitbuf;
@@ -287,38 +306,44 @@
     if(input=="exit")break;
     args=split_args(input);
     if(args.empty())continue;
-    auto it=find(args.begin(),args.end(),"|");
-    if(it!=args.end()){
-      vector<string> left(args.begin(),it);
-      vector<string> right(it+1,args.end());
-      int fd[2];
-      pipe(fd);
-      pid_t pid1=fork();
-      if(pid1==0){
-        dup2(fd[1],STDOUT_FILENO);
-        close(fd[0]);close(fd[1]);
-        if(is_builtin(left[0])){
-          run_builtin(left);
-          cout.flush(); 
-          exit(0);
+    auto pipeline=split_pipeline(args);
+    if(pipeline.size()>1){
+      int n=pipeline.size();
+      vector<int> pfd(2*(n-1));
+      for(int i=0;i<n-1;i++){
+        if(pipe(& pfd[2*i])<0){
+          perror("pipe");
+          continue;
         }
-        else exec_external(left);
       }
-      pid_t pid2=fork();
-      if(pid2==0){
-        dup2(fd[0],STDIN_FILENO);
-        close(fd[1]);close(fd[0]);
-        if(is_builtin(right[0])){
-          run_builtin(right);
-          cout.flush();
-          exit(0);
+      for(int i=0;i<n;i++){
+        pid_t pid=fork();
+        if(pid==0){
+          if(i>0){
+            dup2(pfd[2*(i-1)],STDIN_FILENO);
+          }
+          if(i<n-1){
+            dup2(pfd[2*i+1],STDOUT_FILENO);
+          }
+          for(auto fd:pfd){
+            close(fd);
+          }
+          if(is_builtin(pipeline[i][0])){
+            run_builtin(pipeline[i]);
+            cout.flush();
+            exit(0);
+          }
+          else{
+            exec_external(pipeline[i]);
+          }
         }
-        else exec_external(right);
       }
-      close(fd[0]);
-      close(fd[1]);
-      waitpid(pid1,nullptr,0);
-      waitpid(pid2,nullptr,0);
+      for(int fd:pfd){
+        close(fd);
+      }
+      for(int i=0;i<n;i++){
+        wait(nullptr);
+      }
       continue;
     }
     bool redirect=false;
