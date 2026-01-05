@@ -126,6 +126,31 @@
     dup2(saved_stdout,STDOUT_FILENO);
     return;
   }
+  void append_to_history(const string &path){
+    int cnt=0;
+    ifstream fin(path);
+    if(!fin.is_open()){
+      perror("history");
+      return;
+    }
+    string line;
+    while(getline(fin,line)){
+      if(line.empty())continue;
+      cnt++;
+    }
+    int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
+    if(fd==-1){
+          perror("open");
+          return;
+        }
+    dup2(fd,STDOUT_FILENO);
+    close(fd);
+    for(int i=cnt;i<save_history.size();i++){
+      cout<<save_history[i]<<endl;
+    }
+    dup2(saved_stdout,STDOUT_FILENO);
+    return;
+  }
   void run_builtin(const vector<string>&args){
     if(args[0]=="echo"){
       for(int i=1;i<args.size();i++){
@@ -195,6 +220,10 @@
       }
       if(args.size()==3 && args[1]=="-w"){
         write_to_history(args[2]);
+        return;
+      }
+      if(args.size()==3 && args[1]=="-a"){
+        append_to_history(args[2]);
         return;
       }
       if(args.size()==2){
