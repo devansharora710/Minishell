@@ -195,6 +195,7 @@
       }
       if(args.size()==3 && args[1]=="-w"){
         write_to_history(args[2]);
+        return;
       }
       if(args.size()==2){
         string x=args[1];
