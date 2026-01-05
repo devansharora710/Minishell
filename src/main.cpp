@@ -397,7 +397,9 @@
     save_history.push_back(input);
     vector<string> args;
     if(input=="exit"){
-      write_to_history(histfile);
+      if(histfile!=nullptr){
+        write_to_history(histfile);
+      }
       return 0;
     }
     args=split_args(input);
