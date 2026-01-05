@@ -315,6 +315,9 @@
     dup2(saved_stderr,STDERR_FILENO);
     char* cmmd=readline(prompt.c_str());
     string input{cmmd}; 
+    if(!input.empty()){
+      add_history(input.c_str());
+    }
     save_history.push_back(input);
     vector<string> args;
     if(input=="exit")break;
